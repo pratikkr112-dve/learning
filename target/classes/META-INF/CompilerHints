@@ -1,0 +1,16 @@
+dontinline,*.*_all_jmhStub
+dontinline,*.*_avgt_jmhStub
+dontinline,*.*_sample_jmhStub
+dontinline,*.*_ss_jmhStub
+dontinline,*.*_thrpt_jmhStub
+inline,com/benchmark/Benchmark.large_JSON_Parse
+inline,com/benchmark/Benchmark.large_Proto_Parse
+inline,com/benchmark/Benchmark.setup
+inline,com/benchmark/Benchmark.small_JSON_Parse
+inline,com/benchmark/Benchmark.small_Proto_Parse
+inline,com/benchmark/RuleEngineBenchmarkCache.bloatedFraudRuleChain
+inline,com/benchmark/RuleEngineBenchmarkCache.simpleVelocityCheck
+inline,com/benchmark/UpiFilterBenchmark.setup
+inline,com/benchmark/UpiFilterBenchmark.standardLoopFilter
+inline,com/benchmark/UpiFilterBenchmark.streamBoxedFilter
+inline,com/benchmark/UpiFilterBenchmark.streamPrimitiveFilter

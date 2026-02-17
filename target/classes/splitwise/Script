@@ -1,0 +1,63 @@
+Before designing entities, I want to define the core invariants:
+Every expense must be immutable once created
+The sum of all splits must equal the expense amount
+For any group, the net balance across all users must always be zero
+Corrections are modeled as new events, not mutations”
+
+Client
+  ↓
+API Layer
+  ↓
+Expense Service  →  Expense Store (source of truth)
+  ↓
+Balance Materializer
+  ↓
+Balance Store (derived view)
+
+
+
+“I’ll design the database schema such that expenses are the source of truth, and all balances are derived from them.
+The schema enforces financial invariants and supports replay, audit, and scale.”
+
+why ba;lances i used waht is this used for?
+
+Use the Balance table (or entity) because calculating debts from scratch every time is too slow.
+
+In database design terms, the Balance table is a Materialized View (or a Cache). It is there purely for Read Performance.
+
+1. The Problem: Calculating from History is Slow (O(N))
+Imagine Alice and Bob have been roommates for 3 years. They have shared 5,000 expenses. If you didn't have a Balance table, every time Alice opened the app to check "How much do I owe Bob?", the system would have to do this:
+
+Find all 5,000 expenses where Alice and Bob were involved.
+
+Sum up Alice's share for every single one.
+
+Sum up Bob's payments.
+
+Subtract them to find the net result.
+
+This is an O(N) operation (where N is the number of past expenses). As the group gets older, the app gets slower.
+
+2. The Solution: The Balance Table is Fast (O(1))
+With the Balance table, we do the math incrementally.
+
+Day 1: Alice pays $10.
+
+System Action: Update Balance row to Alice owes Bob: $5.
+
+Day 2: Bob pays $20.
+
+System Action: Update Balance row: 5−10=−5. New state: Bob owes Alice: $5.
+
+When Alice opens the app now, the system does not look at the 5,000 past expenses. It does one single lookup: SELECT amount FROM balances WHERE user1 = 'Alice' AND user2 = 'Bob'
+
+This is an O(1) operation. It takes the same amount of time whether they have 10 expenses or 10 million.
+
+3. It Acts as a "Traffic Cop" (Concurrency)
+This is the hidden reason L5 engineers use this table.
+
+If Alice and Bob both try to add an expense at the exact same millisecond, we need a place to "lock" the transaction so they don't overwrite each other.
+
+We lock the Balance Row for (Alice, Bob).
+
+This forces the transactions to happen one after the other (Serializability), preventing money from disappearing due to race conditions.
